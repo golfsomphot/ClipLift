@@ -1,0 +1,58 @@
+group = "com.videoenhance.video_enhancer_native"
+version = "0.1.0"
+
+buildscript {
+    ext.kotlin_version = "1.8.22"
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle:8.3.1")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+
+// Media3 1.4.1: last line that builds against compileSdk 34 (Flutter 3.24 default).
+def media3_version = "1.4.1"
+
+android {
+    namespace = "com.videoenhance.video_enhancer_native"
+    compileSdk = 34
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+
+    sourceSets {
+        main.java.srcDirs += "src/main/kotlin"
+        test.java.srcDirs += "src/test/kotlin"
+    }
+
+    defaultConfig {
+        // API 29+: scoped-storage MediaStore pending rows and OpenGL HDR→SDR tone mapping.
+        minSdk = 29
+    }
+
+    dependencies {
+        implementation("androidx.media3:media3-transformer:$media3_version")
+        implementation("androidx.media3:media3-effect:$media3_version")
+        implementation("androidx.media3:media3-common:$media3_version")
+        testImplementation("junit:junit:4.13.2")
+    }
+}

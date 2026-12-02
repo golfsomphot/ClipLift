@@ -1,0 +1,246 @@
+{
+  "@@locale": "en",
+  "appTitle": "ClipLift",
+  "homeHeadline": "Make your video\nclearer.",
+  "importCardTitle": "Import video",
+  "importCardSubtitle": "Enhance in one tap",
+  "selectVideo": "Select video",
+  "offlineTitle": "Offline processing",
+  "offlineBody": "Your videos stay on device.",
+  "settings": "Settings",
+  "preparingVideo": "Preparing video…",
+  "analyzingVideo": "Analyzing video…",
+  "cancel": "Cancel",
+  "back": "Back",
+  "export": "Export",
+  "outputIndicator": "{resolution} · {fps}fps",
+  "@outputIndicator": {
+    "placeholders": {
+      "resolution": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "original": "Original",
+  "compare": "Compare",
+  "after": "After",
+  "autoEnhance": "Auto Enhance",
+  "strength": "Strength",
+  "enhanceTab": "Enhance",
+  "adjustTab": "Adjust",
+  "reset": "Reset",
+  "resetConfirmTitle": "Reset adjustments?",
+  "resetConfirmBody": "Your changes will be replaced with the recommended settings.",
+  "presetAutoHd": "Auto HD",
+  "presetNatural": "Natural",
+  "presetTravel": "Travel",
+  "presetPortrait": "Portrait",
+  "presetLowLight": "Low Light",
+  "presetUltraSharp": "Ultra Sharp",
+  "presetCustom": "Custom",
+  "adjSharpen": "Sharpness",
+  "adjDenoise": "Denoise",
+  "adjClarity": "Clarity",
+  "adjContrast": "Contrast",
+  "adjSaturation": "Saturation",
+  "adjExposure": "Exposure",
+  "resetControlAction": "Reset to recommended",
+  "updatingPreview": "Updating preview…",
+  "previewFailed": "Preview unavailable",
+  "playingOriginal": "Playing original · pause to compare",
+  "analysisFallbackNotice": "Couldn't analyze this video. Using the Natural preset.",
+  "recommendedNotice": "Recommended: {preset}",
+  "@recommendedNotice": {
+    "placeholders": {
+      "preset": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSettingsTitle": "Export settings",
+  "presetTiktokHd": "TikTok HD",
+  "resolution": "Resolution",
+  "frameRate": "Frame rate",
+  "quality": "Quality",
+  "qualityStandard": "Standard",
+  "qualityHigh": "High",
+  "qualityCustom": "Custom",
+  "bitrate": "Bitrate",
+  "bitrateValue": "{mbps} Mbps",
+  "@bitrateValue": {
+    "placeholders": {
+      "mbps": {
+        "type": "String"
+      }
+    }
+  },
+  "aspectRatio": "Aspect ratio",
+  "aspectFit": "9:16 Fit",
+  "aspectCrop": "9:16 Crop",
+  "cropConfirmTitle": "Crop to 9:16?",
+  "cropConfirmBody": "The edges of your video will be cut off to fill a 9:16 frame. Check the preview before exporting.",
+  "crop": "Crop",
+  "format": "Format",
+  "estimatedSize": "Estimated size",
+  "sizeMb": "{mb} MB",
+  "@sizeMb": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "storageWarning": "Not enough free space. Needs {required}, available {free}.",
+  "@storageWarning": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "experimental": "Beta",
+  "fps60Disabled": "60 FPS needs a 60 FPS source video.",
+  "exportingTitle": "Exporting video",
+  "stagePreparing": "Preparing",
+  "stageEncoding": "Enhancing and encoding",
+  "stageFinalizing": "Finalizing",
+  "stageVerifying": "Verifying",
+  "keepAppOpen": "Keep the app open while exporting.",
+  "cancelExport": "Cancel export",
+  "cancelExportConfirmTitle": "Cancel export?",
+  "cancelExportConfirmBody": "Progress will be lost.",
+  "keepExporting": "Keep exporting",
+  "done": "Done",
+  "saveVideo": "Save video",
+  "saved": "Saved to gallery",
+  "saving": "Saving…",
+  "share": "Share",
+  "enhanceAnother": "Enhance another",
+  "shareHint": "If TikTok isn't listed, save the video and import it from the TikTok app.",
+  "resultMeta": "{width} × {height} · {fps}fps · {size}",
+  "@resultMeta": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      },
+      "fps": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "errUnsupportedCodec": "This video format isn't supported. Please choose another video.",
+  "errDurationLimit": "Videos up to {seconds} seconds are supported in this version.",
+  "@errDurationLimit": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "errInvalidMedia": "Can't open this video.",
+  "errHdrUnsupported": "HDR conversion isn't available for this video on this device.",
+  "errStorageFull": "Not enough storage. Free up space and try again.",
+  "errEncoderUnavailable": "This device can't export with these settings. Choose a lower resolution or frame rate.",
+  "errPermissionDenied": "Permission to save videos was denied. Allow access in Settings, or use Share instead.",
+  "errExportInterrupted": "Export was interrupted. Keep the app open and try again.",
+  "errExportFailed": "Export failed. Please try again.",
+  "errExportBusy": "An export is already running.",
+  "errGeneric": "Something went wrong.",
+  "retry": "Retry",
+  "ok": "OK",
+  "settingsLanguage": "Language",
+  "languageSystem": "Device language",
+  "settingsKeepAwake": "Keep screen awake during export",
+  "settingsPrivacy": "Privacy",
+  "privacyBody": "ClipLift processes videos entirely on your device. No account, no uploads, no analytics.",
+  "settingsAbout": "About",
+  "aboutBody": "Automatic, natural-looking enhancement for everyday phone videos. Results depend on the source footage.",
+  "hdrNotice": "HDR video will be converted to SDR for compatibility.",
+  "play": "Play",
+  "pause": "Pause",
+  "noAudio": "No audio",
+  "doneButton": "Done",
+  "rateLow": "Lower",
+  "rateRecommended": "Recommended",
+  "rateHigh": "Higher",
+  "fpsNote": "Frame rates above the original aren't offered (no made-up frames).",
+  "codeRate": "Code rate",
+  "qualityButtonHint": "Export quality settings",
+  "navEdit": "Edit",
+  "navLibrary": "Library",
+  "navMe": "Me",
+  "newVideo": "New video",
+  "enhanceVideo": "Enhance video",
+  "heroEyebrow": "ClipLift",
+  "heroTitle": "Make every clip clearer",
+  "heroBody": "Works offline · videos never leave your phone",
+  "toolAutoEnhance": "Auto enhance",
+  "toolTrim": "Trim",
+  "toolSpeed": "Speed",
+  "toolFilters": "Filters",
+  "toolText": "Text",
+  "toolCaptions": "Auto captions",
+  "toolRemoveBg": "Remove background",
+  "toolAudio": "Audio",
+  "toolCrop": "Crop",
+  "comingSoon": "Soon",
+  "comingSoonMessage": "This tool is coming in a later update.",
+  "libraryEmptyTitle": "No projects yet",
+  "libraryEmptyBody": "Saving projects to edit later is coming in a later update.",
+  "toolEnhance": "Enhance",
+  "toolAdjust": "Adjust",
+  "toolCompare": "Compare",
+  "close": "Close",
+  "apply": "Apply",
+  "exportAutoEnhanceTitle": "Auto enhance",
+  "exportAutoEnhanceBody": "Sharper, cleaner, more balanced colour, processed on your phone.",
+  "resolutionHint": "Higher looks sharper but makes a bigger file",
+  "frameRateHint": "Up to the original rate",
+  "bitrateTitle": "Bitrate (Mbps)",
+  "bitrateRecommended": "Recommended for this video ({mbps})",
+  "@bitrateRecommended": {
+    "placeholders": {
+      "mbps": {
+        "type": "String"
+      }
+    }
+  },
+  "estimatedFileSize": "Estimated file size: {size}",
+  "@estimatedFileSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "videoTab": "Video",
+  "playingEnhanced": "Playing enhanced · pause to compare",
+  "frameRateSourceHint": "Original: {fps} fps",
+  "@frameRateSourceHint": {
+    "placeholders": {
+      "fps": {
+        "type": "String"
+      }
+    }
+  },
+  "fpsAboveSourceNote": "This clip is {fps} fps. Going higher needs new in-between frames (frame interpolation, like CapCut's Optical flow) — coming in a later update.",
+  "@fpsAboveSourceNote": {
+    "placeholders": {
+      "fps": {
+        "type": "String"
+      }
+    }
+  }
+}
