@@ -119,3 +119,10 @@
 
 1. ลองใช้แอปบน iPhone ตาม `docs/RUNNING.md` ข้อ 3 แล้วจดผล
 2. เริ่มเฟส 1: เปลี่ยนเป็นธีมขาวดำ และจัดหน้าแบบ CapCut
+
+## 3 ธ.ค. 2569 — มาตรฐานการพัฒนา
+- เพิ่ม workflow, ระดับความเสี่ยง และคำสั่งตรวจงานกลาง โดยไม่เปลี่ยนพฤติกรรมแอป
+- ยังไม่ได้ลองบนเครื่องจริง
+- `bash -n tool/tester.sh` และ `bash tool/tester.sh impact` ผ่าน
+- `bash tool/tester.sh native-ios` ผ่านบน Mac โดย Swift harness จบด้วย `ALL HARNESS CHECKS PASSED` (ยังไม่ใช่การทดสอบบน iPhone)
+- `flutter` ไม่มีใน PATH ของเครื่องนี้ จึงยังไม่ได้รัน Flutter analyze และ test
