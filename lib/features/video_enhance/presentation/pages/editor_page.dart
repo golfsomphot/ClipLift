@@ -218,6 +218,35 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     setState(() => _tool = tool);
   }
 
+  Future<void> _leaveEditor() async {
+    if (_tool != null) {
+      setState(() => _tool = null);
+      return;
+    }
+    final session = ref.read(sessionControllerProvider);
+    if (session.hasUnsavedEdits) {
+      final l = AppLocalizations.of(context);
+      final leave = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.leaveEditorTitle),
+          content: Text(l.leaveEditorBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+            TextButton(
+              key: const Key('leaveEditorButton'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.leaveEditorAction),
+            ),
+          ],
+        ),
+      );
+      if (leave != true || !mounted) return;
+    }
+    await _pause();
+    if (mounted) await ref.read(sessionControllerProvider.notifier).closeSession();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -256,12 +285,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (didPop) return;
-          if (_tool != null) {
-            setState(() => _tool = null);
-          } else {
-            sessionCtl.closeSession();
-          }
+          if (!didPop) _leaveEditor();
         },
         child: Scaffold(
           backgroundColor: AppColors.bg,
@@ -271,7 +295,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                 _TopBar(
                   quality: outputResolutionShort(source, session.exportSettings),
                   qualityA11y: outputIndicator(l, source, session.exportSettings),
-                  onClose: sessionCtl.closeSession,
+                  onClose: _leaveEditor,
+                  isToolOpen: tool != null,
                   onQuality: exporting ? null : _openQuality,
                   onExport: exporting ? null : _export,
                 ),
@@ -333,6 +358,7 @@ class _TopBar extends StatelessWidget {
     required this.quality,
     required this.qualityA11y,
     required this.onClose,
+    required this.isToolOpen,
     required this.onQuality,
     required this.onExport,
   });
@@ -340,6 +366,7 @@ class _TopBar extends StatelessWidget {
   final String quality;
   final String qualityA11y;
   final VoidCallback onClose;
+  final bool isToolOpen;
   final VoidCallback? onQuality;
   final VoidCallback? onExport;
 
@@ -350,7 +377,12 @@ class _TopBar extends StatelessWidget {
       height: 56,
       child: Row(
         children: [
-          IconButton(tooltip: l.close, icon: const Icon(Icons.close, size: 26), onPressed: onClose),
+          IconButton(
+            key: const Key('editorCloseButton'),
+            tooltip: isToolOpen ? l.back : l.close,
+            icon: Icon(isToolOpen ? Icons.chevron_left : Icons.close, size: 26),
+            onPressed: onClose,
+          ),
           const Spacer(),
           Flexible(
             child: Semantics(
@@ -410,26 +442,36 @@ class _ControlsRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
     return SizedBox(
-      height: 52,
-      child: Stack(
-        alignment: Alignment.center,
+      height: 64,
+      child: Row(
         children: [
-          Positioned(
-            left: AppSpace.lg,
-            child: Text.rich(
-              TextSpan(children: [
-                TextSpan(text: formatDuration(positionMs), style: small?.copyWith(color: AppColors.textPrimary)),
-                TextSpan(text: ' / ${formatDuration(durationMs)}', style: small),
-              ]),
-              key: const Key('timeLabel'),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpace.lg),
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: formatDuration(positionMs), style: small?.copyWith(color: AppColors.textPrimary)),
+                  TextSpan(text: ' / ${formatDuration(durationMs)}', style: small),
+                ]),
+                key: const Key('timeLabel'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          IconButton(
-            key: const Key('playPauseButton'),
-            tooltip: playing ? l.pause : l.play,
-            onPressed: onPlayPause,
-            icon: Icon(playing ? Icons.pause : Icons.play_arrow_outlined, size: 32),
+          Material(
+            color: AppColors.surfaceRaised,
+            shape: const CircleBorder(),
+            child: IconButton(
+              key: const Key('playPauseButton'),
+              tooltip: playing ? l.pause : l.play,
+              onPressed: onPlayPause,
+              icon: Icon(playing ? Icons.pause : Icons.play_arrow, size: 30),
+              iconSize: 30,
+              constraints: const BoxConstraints.tightFor(width: 56, height: 56),
+            ),
           ),
+          const Expanded(child: SizedBox.shrink()),
         ],
       ),
     );

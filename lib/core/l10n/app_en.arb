@@ -12,6 +12,9 @@
   "analyzingVideo": "Analyzing video…",
   "cancel": "Cancel",
   "back": "Back",
+  "leaveEditorTitle": "Leave this video?",
+  "leaveEditorBody": "Your adjustments will be lost.",
+  "leaveEditorAction": "Leave video",
   "export": "Export",
   "outputIndicator": "{resolution} · {fps}fps",
   "@outputIndicator": {

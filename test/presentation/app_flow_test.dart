@@ -110,6 +110,44 @@ void main() {
     expect(find.text('Reset adjustments?'), findsNothing);
   });
 
+  testWidgets('editor close returns through the tool panel and confirms unsaved edits', (tester) async {
+    await pumpApp(tester, engine: FakeEngine());
+    await importVideo(tester);
+
+    await tester.tap(find.byKey(const Key('tool_enhance')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('preset_travel')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('editorCloseButton')));
+    await settle(tester);
+    expect(find.byKey(const Key('tool_enhance')), findsOneWidget);
+    expect(find.byKey(const Key('editorCloseButton')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('editorCloseButton')));
+    await tester.pump();
+    expect(find.text('Leave this video?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    expect(find.byKey(const Key('editorCloseButton')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('editorCloseButton')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('leaveEditorButton')));
+    await settle(tester);
+    expect(find.byKey(const Key('selectVideoButton')), findsOneWidget);
+  });
+
+  testWidgets('play control has its own touch area on a compact phone', (tester) async {
+    await pumpApp(tester, engine: FakeEngine(), size: const Size(320, 568), textScale: 1.3);
+    await importVideo(tester);
+    final play = tester.getRect(find.byKey(const Key('playPauseButton')));
+    final time = tester.getRect(find.byKey(const Key('timeLabel')));
+    expect(play.width, greaterThanOrEqualTo(56));
+    expect(play.height, greaterThanOrEqualTo(56));
+    expect(time.right, lessThanOrEqualTo(play.left));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('auto enhance toggle disables strength slider', (tester) async {
     await pumpApp(tester, engine: FakeEngine());
     await importVideo(tester);
