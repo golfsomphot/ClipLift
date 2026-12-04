@@ -176,6 +176,16 @@ class _ResultPageState extends ConsumerState<ResultPage> {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               ),
+              if (session.source?.isHdr == true && !m.isHdr)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg, vertical: AppSpace.sm),
+                  child: Text(
+                    l.hdrResultSdr,
+                    key: const Key('hdrResultSdr'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.all(AppSpace.lg),
                 child: Column(

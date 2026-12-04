@@ -13,7 +13,7 @@ class ExportButton extends StatelessWidget {
     return FilledButton(
       key: const Key('exportButton'),
       style: FilledButton.styleFrom(
-        minimumSize: const Size(72, 40),
+        minimumSize: const Size(72, 48),
         padding: const EdgeInsets.symmetric(horizontal: 16),
       ),
       onPressed: onPressed,

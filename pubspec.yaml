@@ -40,6 +40,7 @@ dependencies:
     path: packages/video_enhancer_native
   video_player: ^2.9.5
   path_provider: ^2.1.5
+  package_info_plus: 9.0.1
   share_plus: ^10.1.4
   intl: ^0.19.0
   flutter_localizations:

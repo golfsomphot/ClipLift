@@ -113,6 +113,9 @@ public class VideoEnhancerNativePlugin: NSObject, FlutterPlugin, FlutterStreamHa
 
     private func capabilities(_ args: [String: Any]) -> [String: Any] {
         let candidates = args["candidates"] as? [[String: Any]] ?? []
+        let source = args["source"] as? [String: Any] ?? [:]
+        let hdrType = source["hdrType"] as? String ?? "unknown"
+        let canToneMap = ["hlg", "pq", "dolbyVision"].contains(hdrType)
         // H.264 hardware encoders on supported iPhones handle up to 4096 px
         // and 2160p60-equivalent throughput. Heuristic: verify per device in M7.
         let supported: [Bool] = candidates.map { c in
@@ -123,9 +126,9 @@ public class VideoEnhancerNativePlugin: NSObject, FlutterPlugin, FlutterStreamHa
         }
         var map: [String: Any] = [
             "supported": supported,
-            // The existing SDR conversion has not been validated with an HDR
-            // fixture on a physical device, so do not advertise it yet.
-            "hdrToneMapping": false,
+            // AVAssetReader converts recognized HDR transfers to BT.709
+            // before delivering BGRA. ExportJob verifies the SDR output.
+            "hdrToneMapping": canToneMap,
             // A writer settings probe is not proof that 10-bit frames survive
             // the full pipeline. Keep HDR disabled until that path is built.
             "hdrEncoderCandidate": hdrEncoderCandidate(),
@@ -226,6 +229,7 @@ final class VideoPickerCoordinator: NSObject, PHPickerViewControllerDelegate, UI
     private let destinationDir: String
     private let completion: (Any?) -> Void
     private var finished = false
+    private var selectionInProgress = false
 
     init(destinationDir: String, completion: @escaping (Any?) -> Void) {
         self.destinationDir = destinationDir
@@ -233,16 +237,20 @@ final class VideoPickerCoordinator: NSObject, PHPickerViewControllerDelegate, UI
     }
 
     private func finish(_ value: Any?) {
-        guard !finished else { return }
-        finished = true
-        completion(value)
+        DispatchQueue.main.async {
+            guard !self.finished else { return }
+            self.finished = true
+            self.completion(value)
+        }
     }
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        guard !selectionInProgress else { return }
         finish(nil) // swipe-to-dismiss = PICK_CANCELLED
     }
 
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        selectionInProgress = !results.isEmpty
         picker.dismiss(animated: true)
         guard let provider = results.first?.itemProvider else { return finish(nil) }
         let type = provider.registeredTypeIdentifiers.first {

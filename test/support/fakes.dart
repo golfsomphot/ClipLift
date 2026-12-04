@@ -42,6 +42,7 @@ class FakeEngine implements VideoEngine {
   VideoMetadata source;
   String? pickResult = '/ws/input/source.mov';
   EngineException? inspectError;
+  Object? pickError;
   bool analyzeFails = false;
   List<FrameStats> frames = const [brightFrame, brightFrame, brightFrame];
   bool renderFails = true;
@@ -60,7 +61,10 @@ class FakeEngine implements VideoEngine {
   void emit(ExportEvent e) => eventsController.add(e);
 
   @override
-  Future<String?> pickVideo(String destinationDir) async => pickCompleter != null ? pickCompleter!.future : pickResult;
+  Future<String?> pickVideo(String destinationDir) async {
+    if (pickError != null) throw pickError!;
+    return pickCompleter != null ? pickCompleter!.future : pickResult;
+  }
 
   @override
   Future<VideoMetadata> inspect(String sourcePath) async {
@@ -144,6 +148,8 @@ class FakeGallery implements GalleryRepository {
 List<Override> testOverrides(FakeEngine engine, {FakeWorkspaceStore? store, FakeGallery? gallery}) => [
       videoEngineProvider.overrideWithValue(engine),
       workspaceStoreProvider.overrideWithValue(store ?? FakeWorkspaceStore()),
+      sessionStorageBytesProvider.overrideWith((ref) async => 12300000),
+      appVersionProvider.overrideWith((ref) async => '1.0.0 (1)'),
       galleryRepositoryProvider.overrideWithValue(gallery ?? FakeGallery()),
       playerFactoryProvider.overrideWithValue((_) => null),
       useNativePreviewProvider.overrideWithValue(false),

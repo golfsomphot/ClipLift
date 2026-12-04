@@ -3,9 +3,10 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/utils/format.dart';
 import '../../application/providers.dart';
 
-/// Settings only provides language, privacy and about (spec §4.1).
+/// Local app information and settings for the Me tab.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key, this.embedded = false});
 
@@ -17,6 +18,8 @@ class SettingsPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final prefs = ref.watch(appPreferencesProvider);
+    final storage = ref.watch(sessionStorageBytesProvider);
+    final version = ref.watch(appVersionProvider);
     final ctl = ref.read(appPreferencesProvider.notifier);
     final current = prefs.locale?.languageCode;
 
@@ -30,6 +33,48 @@ class SettingsPage extends ConsumerWidget {
     final list = ListView(
       padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
       children: [
+        _Header(l.appStorage),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+          child: Card(
+            color: LightColors.surface,
+            elevation: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.folder_outlined),
+                      const SizedBox(width: AppSpace.sm),
+                      Expanded(child: Text(l.appStorageUsed, style: theme.textTheme.titleMedium)),
+                      IconButton(
+                        key: const Key('refreshStorageButton'),
+                        tooltip: l.refresh,
+                        onPressed: () => ref.invalidate(sessionStorageBytesProvider),
+                        icon: const Icon(Icons.refresh),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  storage.when(
+                    data: (bytes) => Text(
+                      formatBytes(l, bytes),
+                      key: const Key('appStorageValue'),
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                    loading: () => const SizedBox(height: 28, width: 28, child: CircularProgressIndicator()),
+                    error: (_, __) => Text(l.infoUnavailable, style: theme.textTheme.bodyMedium),
+                  ),
+                  const SizedBox(height: AppSpace.xs),
+                  Text(l.appStorageHint, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const Divider(),
         _Header(l.settingsLanguage),
         languageTile(null, l.languageSystem),
         languageTile('th', 'ไทย'),
@@ -51,6 +96,18 @@ class SettingsPage extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg, vertical: AppSpace.sm),
           child: Text(l.aboutBody, style: theme.textTheme.bodyMedium),
+        ),
+        ListTile(
+          key: const Key('appVersionTile'),
+          title: Text(l.appVersion),
+          trailing: version.when(
+            data: (value) => Text(value),
+            loading: () => const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+            error: (_, __) => TextButton(
+              onPressed: () => ref.invalidate(appVersionProvider),
+              child: Text(l.retry),
+            ),
+          ),
         ),
       ],
     );

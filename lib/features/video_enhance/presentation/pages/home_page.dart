@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/utils/format.dart';
+import '../../application/providers.dart';
 import '../../application/session_controller.dart';
 import 'settings_page.dart';
 
@@ -65,7 +66,12 @@ class _HomePageState extends ConsumerState<HomePage> {
           decoration: const BoxDecoration(border: Border(top: BorderSide(color: LightColors.divider))),
           child: NavigationBar(
             selectedIndex: _tab,
-            onDestinationSelected: busy ? null : (i) => setState(() => _tab = i),
+            onDestinationSelected: busy
+                ? null
+                : (i) {
+                    if (i == 2) ref.invalidate(sessionStorageBytesProvider);
+                    setState(() => _tab = i);
+                  },
             destinations: [
               NavigationDestination(
                   icon: const Icon(Icons.content_cut_outlined),

@@ -170,17 +170,20 @@ class ExportSheet extends ConsumerWidget {
                       key: const Key('qualityDoneButton'),
                       borderRadius: BorderRadius.circular(AppRadius.button),
                       onTap: () => Navigator.pop(context, false),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.sm, AppSpace.xs, AppSpace.sm),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(outputResolutionShort(source, s),
-                                  maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
-                            ),
-                            const Icon(Icons.arrow_drop_up, color: AppColors.textPrimary),
-                          ],
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.sm, AppSpace.xs, AppSpace.sm),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(outputResolutionShort(source, s),
+                                    maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
+                              ),
+                              const Icon(Icons.arrow_drop_up, color: AppColors.textPrimary),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -189,7 +192,7 @@ class ExportSheet extends ConsumerWidget {
                 const SizedBox(width: AppSpace.sm),
                 FilledButton(
                   key: const Key('sheetExportButton'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(72, 40)),
+                  style: FilledButton.styleFrom(minimumSize: const Size(72, 48)),
                   onPressed: lowSpace || !supported || session.hdrBlocked ? null : () => Navigator.pop(context, true),
                   child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.export, maxLines: 1)),
                 ),
@@ -202,6 +205,53 @@ class ExportSheet extends ConsumerWidget {
               key: const Key('exportSheetList'),
               padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.lg, AppSpace.lg),
               children: [
+                if (session.hdrBlocked)
+                  Semantics(
+                    liveRegion: true,
+                    child: Container(
+                      key: const Key('hdrExportWarning'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      margin: const EdgeInsets.only(bottom: AppSpace.lg),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceRaised,
+                        border: Border.all(color: AppColors.error),
+                        borderRadius: BorderRadius.circular(AppRadius.button),
+                      ),
+                      child: Text(l.errHdrUnsupported, style: warning),
+                    ),
+                  ),
+                if (source.isHdr && !session.hdrBlocked && s.colorMode == 'sdr')
+                  Semantics(
+                    liveRegion: true,
+                    child: Container(
+                      key: const Key('hdrToSdrNotice'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      margin: const EdgeInsets.only(bottom: AppSpace.lg),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceRaised,
+                        borderRadius: BorderRadius.circular(AppRadius.button),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.hdr_on_outlined, color: AppColors.textPrimary),
+                          const SizedBox(width: AppSpace.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l.hdrConversionTitle, style: theme.textTheme.titleMedium),
+                                const SizedBox(height: AppSpace.xs),
+                                Text(l.hdrNotice, style: theme.textTheme.bodySmall),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 // Auto enhance toggle (our own, on-device; no AI claims).
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,11 +363,6 @@ class ExportSheet extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: AppSpace.md),
                     child: Text(l.noAudio, style: theme.textTheme.bodySmall),
                   ),
-                if (source.isHdr && !session.hdrBlocked)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpace.md),
-                    child: Text(l.hdrNotice, style: theme.textTheme.bodySmall),
-                  ),
                 if (lowSpace)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpace.md),
@@ -327,11 +372,6 @@ class ExportSheet extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpace.md),
                     child: Text(l.errEncoderUnavailable, style: warning),
-                  ),
-                if (session.hdrBlocked)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpace.md),
-                    child: Text(l.errHdrUnsupported, style: warning),
                   ),
                 const SizedBox(height: AppSpace.xl),
                 const Divider(),

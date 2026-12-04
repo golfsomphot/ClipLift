@@ -49,6 +49,14 @@ void main() {
     expect(store.deleted, ['s1']);
   });
 
+  test('unexpected picker failure leaves loading state and cleans workspace', () async {
+    engine.pickError = StateError('temporary picker failure');
+    await ctl().pickAndImport();
+    expect(state().phase, SessionPhase.idle);
+    expect(state().error?.code, EngineErrorCode.unknown);
+    expect(store.deleted, ['s1']);
+  });
+
   test('duration over 180 s is rejected with DURATION_LIMIT', () async {
     engine.source = const VideoMetadata(localPath: '/x', width: 1080, height: 1920, durationMs: 181000);
     await ctl().pickAndImport();

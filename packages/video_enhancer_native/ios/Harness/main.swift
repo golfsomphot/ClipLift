@@ -266,6 +266,12 @@ struct Harness {
                 check(out["width"] as? Int == 1920 && out["height"] as? Int == 1080, "output 1920x1080")
                 check(out["codec"] as? String == "h264", "output h264")
                 check(out["audioPresent"] as? Bool == true, "audio preserved")
+                if let outputPath = out["localPath"] as? String {
+                    let outputInfo = try await VideoInspector.load(URL(fileURLWithPath: outputPath))
+                    let audioRange = try await outputInfo.audioTrack?.load(.timeRange)
+                    check(abs((audioRange?.duration.seconds ?? 0) - 3) <= 0.25,
+                          "audio duration within 250ms")
+                }
                 check(abs((out["durationMs"] as? Int ?? 0) - 3000) <= 100, "duration within 100ms (\(out["durationMs"]!))")
                 check((out["byteSize"] as? Int ?? 0) > 0, "byteSize \(out["byteSize"] ?? 0)")
             }

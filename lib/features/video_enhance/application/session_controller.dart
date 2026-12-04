@@ -105,10 +105,11 @@ class SessionController extends Notifier<SessionState> {
 
     final previous = state.workspace;
     state = const SessionState(phase: SessionPhase.importing);
-    if (previous != null) await _safeDelete(store, previous);
 
     SessionWorkspace? ws;
     try {
+      if (previous != null) await _safeDelete(store, previous);
+      if (gen != _generation) return;
       ws = await store.create();
       if (gen != _generation) return _discard(store, ws);
       state = state.copyWith(workspace: () => ws);
@@ -163,6 +164,10 @@ class SessionController extends Notifier<SessionState> {
       if (gen != _generation) return;
       if (ws != null) await _safeDelete(store, ws);
       state = SessionState(error: e.code == EngineErrorCode.pickCancelled ? null : e);
+    } catch (_) {
+      if (gen != _generation) return;
+      if (ws != null) await _safeDelete(store, ws);
+      state = const SessionState(error: EngineException(EngineErrorCode.unknown));
     }
   }
 

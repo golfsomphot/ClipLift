@@ -462,6 +462,8 @@ final class ExportJob {
                         return
                     }
                     if !audioIn.append(sample) {
+                        stateQueue.sync { if renderError == nil { renderError = "audio append failed" } }
+                        reader.cancelReading()
                         finishedAudio = true
                         audioIn.markAsFinished()
                         group.leave()
@@ -489,7 +491,9 @@ final class ExportJob {
         guard writer.status == .completed else { throw mapError(writer.error, fallback: "EXPORT_FAILED") }
 
         emit("verifying", processedMs: Int(durationSec * 1000))
-        let output = try await verify(expectedDuration: durationSec, sourceFps: outFps)
+        let sourceAudioRange = try await info.audioTrack?.load(.timeRange)
+        let output = try await verify(expectedDuration: durationSec, sourceFps: outFps,
+                                      sourceWasHdr: info.isHdr, sourceAudioRange: sourceAudioRange)
 
         // Atomic commit: partial → final.
         let finalURL = URL(fileURLWithPath: request.finalPath)
@@ -505,7 +509,8 @@ final class ExportJob {
              extra: ["outputPath": request.finalPath, "output": outMap])
     }
 
-    private func verify(expectedDuration: Double, sourceFps: Double) async throws -> [String: Any] {
+    private func verify(expectedDuration: Double, sourceFps: Double,
+                        sourceWasHdr: Bool, sourceAudioRange: CMTimeRange?) async throws -> [String: Any] {
         let meta: [String: Any]
         do {
             meta = try await VideoInspector.inspect(path: request.partialPath)
@@ -523,6 +528,23 @@ final class ExportJob {
         guard abs(durMs - expectedDuration * 1000) <= tolerance else {
             throw EngineError.exportFailed("duration mismatch \(Int(durMs)) vs \(Int(expectedDuration * 1000))")
         }
+        guard (meta["audioPresent"] as? Bool ?? false) == (sourceAudioRange != nil) else {
+            throw EngineError.exportFailed("output audio track mismatch")
+        }
+        if let sourceAudioRange {
+            let outputInfo = try await VideoInspector.load(URL(fileURLWithPath: request.partialPath))
+            guard let outputAudioTrack = outputInfo.audioTrack else {
+                throw EngineError.exportFailed("output audio track missing")
+            }
+            let outputAudioRange = try await outputAudioTrack.load(.timeRange)
+            let sourceAudioDuration = sourceAudioRange.duration.seconds
+            let outputAudioDuration = outputAudioRange.duration.seconds
+            guard sourceAudioDuration.isFinite, outputAudioDuration.isFinite,
+                  sourceAudioDuration > 0, outputAudioDuration > 0,
+                  abs(outputAudioDuration - sourceAudioDuration) <= 0.25 else {
+                throw EngineError.exportFailed("output audio duration mismatch")
+            }
+        }
         if request.hdrIdentity {
             guard meta["codec"] as? String == "hevc",
                   meta["codecProfile"] as? String == "main10",
@@ -532,6 +554,16 @@ final class ExportJob {
                   meta["matrix"] as? String == (kCMFormatDescriptionYCbCrMatrix_ITU_R_2020 as String),
                   meta["colorRange"] as? String == "limited" else {
                 throw EngineError("HDR_EXPORT_VALIDATION_FAILED", "output is not verified Main 10 HLG")
+            }
+        } else if sourceWasHdr || request.sourceIsHdr {
+            guard meta["codec"] as? String == "h264",
+                  meta["isHdr"] as? Bool == false,
+                  meta["hdrType"] as? String == "sdr",
+                  meta["colorPrimaries"] as? String == (kCMFormatDescriptionColorPrimaries_ITU_R_709_2 as String),
+                  meta["transfer"] as? String == (kCMFormatDescriptionTransferFunction_ITU_R_709_2 as String),
+                  meta["matrix"] as? String == (kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2 as String),
+                  (meta["bitDepth"] as? Int).map({ $0 <= 8 }) ?? true else {
+                throw EngineError("HDR_EXPORT_VALIDATION_FAILED", "HDR source did not produce verified SDR output")
             }
         }
         return meta

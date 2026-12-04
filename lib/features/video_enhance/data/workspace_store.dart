@@ -45,6 +45,26 @@ class WorkspaceStore {
     if (await ws.root.exists()) await ws.root.delete(recursive: true);
   }
 
+  /// Current bytes used by temporary ClipLift sessions, excluding gallery saves.
+  Future<int> storageBytes() async {
+    final root = await _sessionsRoot();
+    if (!await root.exists()) return 0;
+    var total = 0;
+    try {
+      await for (final entity in root.list(recursive: true, followLinks: false)) {
+        if (entity is! File) continue;
+        try {
+          total += await entity.length();
+        } on FileSystemException {
+          // An active export or cleanup may remove a file while scanning.
+        }
+      }
+    } on FileSystemException {
+      // The session directory may disappear while cleanup is running.
+    }
+    return total;
+  }
+
   /// Called on launch: removes previous sessions (orphan partials, previews,
   /// unsaved results). Gallery files live outside the cache and are never
   /// touched.

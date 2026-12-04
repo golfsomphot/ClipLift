@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:video_player/video_player.dart';
 
 import '../data/gallery_repository.dart';
@@ -24,6 +25,13 @@ final galleryRepositoryProvider =
     Provider<GalleryRepository>((ref) => DeviceGalleryRepository(ref.watch(videoEngineProvider)));
 
 final workspaceStoreProvider = Provider<WorkspaceStore>((ref) => WorkspaceStore());
+
+final sessionStorageBytesProvider = FutureProvider<int>((ref) => ref.read(workspaceStoreProvider).storageBytes());
+
+final appVersionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return '${info.version} (${info.buildNumber})';
+});
 
 final presetAnalyzerProvider = Provider<PresetAnalyzer>((ref) => const PresetAnalyzer());
 

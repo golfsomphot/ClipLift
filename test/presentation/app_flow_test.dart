@@ -60,6 +60,18 @@ void main() {
     await tester.tap(find.text('Me'));
     await settle(tester);
     expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Temporary video files'), findsOneWidget);
+    expect(find.byKey(const Key('appStorageValue')), findsOneWidget);
+    expect(find.text('12 MB'), findsOneWidget);
+    expect(find.text('1.0.0 (1)'), findsOneWidget);
+  });
+
+  testWidgets('Me storage and version fit a compact phone with larger text', (tester) async {
+    await pumpApp(tester, engine: FakeEngine(), size: const Size(320, 568), textScale: 1.3);
+    await tester.tap(find.text('Me'));
+    await settle(tester);
+    expect(find.byKey(const Key('appStorageValue')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('picker cancel stays on home without error', (tester) async {
@@ -255,6 +267,81 @@ void main() {
     await settle(tester);
     expect(engine.requests, hasLength(1));
     expect(find.text('Exporting video'), findsOneWidget);
+  });
+
+  testWidgets('HDR source explains why export is unavailable before editing settings', (tester) async {
+    final engine = FakeEngine()
+      ..source = const VideoMetadata(
+        localPath: '/x',
+        width: 1080,
+        height: 1920,
+        durationMs: 43000,
+        nominalFps: 30,
+        isHdr: true,
+      );
+    await pumpApp(tester, engine: engine);
+    await importVideo(tester);
+    await tester.tap(find.byKey(const Key('outputIndicator')));
+    await settle(tester);
+    expect(find.byKey(const Key('hdrExportWarning')), findsOneWidget);
+    expect(find.text("This version of ClipLift can't export this HDR video yet. Choose an SDR video for now."),
+        findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('sheetExportButton'))).onPressed, isNull);
+    expect(engine.requests, isEmpty);
+  });
+
+  testWidgets('HDR source can export verified SDR and save the result', (tester) async {
+    final engine = FakeEngine()
+      ..source = const VideoMetadata(
+        localPath: '/x',
+        width: 1080,
+        height: 1920,
+        durationMs: 43000,
+        nominalFps: 30,
+        isHdr: true,
+        hdrType: 'dolbyVision',
+        audioPresent: true,
+      )
+      ..caps = const ExportCapabilities(supportedKeys: {}, freeDiskBytes: 64000000000, hdrToneMapping: true);
+    final gallery = FakeGallery();
+    await pumpApp(tester, engine: engine, gallery: gallery, size: const Size(320, 568), textScale: 1.3);
+    await importVideo(tester);
+    await tester.tap(find.byKey(const Key('outputIndicator')));
+    await settle(tester);
+    expect(find.byKey(const Key('hdrToSdrNotice')), findsOneWidget);
+    expect(find.text('HDR → SDR export'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('sheetExportButton'))).onPressed, isNotNull);
+    await tester.tap(find.byKey(const Key('sheetExportButton')));
+    await settle(tester);
+    final request = engine.requests.single;
+    expect(request.sourceIsHdr, isTrue);
+    expect(request.outputCodec, 'h264');
+    expect(request.colorMode, 'sdr');
+    engine.emit(ExportEvent(
+      jobId: request.jobId,
+      sequence: 1,
+      stage: ExportStage.completed,
+      progress: 1,
+      outputPath: '/ws/hdr_to_sdr.mp4',
+      output: const VideoMetadata(
+        localPath: '/ws/hdr_to_sdr.mp4',
+        width: 1080,
+        height: 1920,
+        durationMs: 43000,
+        nominalFps: 30,
+        codec: 'h264',
+        isHdr: false,
+        hdrType: 'sdr',
+        audioPresent: true,
+      ),
+    ));
+    await settle(tester);
+    expect(find.byKey(const Key('hdrResultSdr')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('saveButton')));
+    await settle(tester);
+    expect(gallery.saved, ['/ws/hdr_to_sdr.mp4']);
+    expect(find.text('Saved to gallery'), findsOneWidget);
   });
 
   testWidgets('export → progress → cancel returns to editor', (tester) async {
